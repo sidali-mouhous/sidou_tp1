@@ -3,46 +3,36 @@
 
 #include "table_hashage.h"
 
-/* Vérification que l'une des macros MATRICE ou HACHAGE est définie */
+// on doit choisir MATRICE ou HACHAGE avant de compiler
 #if !defined(MATRICE) && !defined(HACHAGE)
 #error "Vous devez définir soit MATRICE soit HACHAGE pour compiler ce programme."
 #endif
 
 #ifdef MATRICE
 struct _trie {
-    int maxNode;    /* Nombre maximal de noeuds du trie */
-    int nextNode;   /* Indice du prochain noeud disponible */
-    int **transition; /* matrice de transition */
-    char *finite;   /* états terminaux */
+    int maxNode;    // max noeuds possibles
+    int nextNode;   // prochain noeud libre
+    int **transition; // matrice de transitions
+    char *finite;   // états terminaux
 };
 
 #elif defined(HACHAGE)
 struct _trie {
-    int maxNode;    /* Nombre maximal de noeuds du trie */
-    int nextNode;   /* Indice du prochain noeud disponible */
-    List *transition; /* listes d’adjacence */
-    char *finite;   /* états terminaux */
+    int maxNode;    
+    int nextNode;   
+    List *transition; // liste d'adjacence pour hachage
+    char *finite;   
 };
 #endif
 
 typedef struct _trie *Trie;
 
-/* Création d'un trie vide */
+// fonctions principales pour créer et manipuler le trie
 Trie createTrie(int maxNode);
-
-/* Insertion d'un mot dans le trie */
 void insertInTrie(Trie trie, unsigned char *w);
-
-/* Vérification de la présence d'un mot dans le trie */
 int isInTrie(Trie trie, unsigned char *w);
-
-/* Insertion des préfixes d'un mot */
 void insertPrefixInTrie(Trie trie, unsigned char *w);
-
-/* Insertion des suffixes d'un mot */
 void insertSuffixInTrie(Trie trie, unsigned char *w);
-
-/* Insertion des facteurs d'un mot */
 void insertFactInTrie(Trie trie, unsigned char *w);
 
 #endif // TRIE_H

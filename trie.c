@@ -5,6 +5,7 @@
 #include "trie.h"
 #include "table_hashage.h"
 
+/* Création d'un trie vide */
 Trie createTrie(int maxNode) {
     if (maxNode <= 0) {
         fprintf(stderr, "Erreur: maxNode doit être supérieur à 0.\n");
@@ -24,9 +25,8 @@ Trie createTrie(int maxNode) {
     trie->transition = (int **)malloc(UCHAR_MAX * sizeof(int *));
     for (int i = 0; i < UCHAR_MAX; i++) {
         trie->transition[i] = (int *)malloc(maxNode * sizeof(int));
-        for (int j = 0; j < maxNode; j++) {
+        for (int j = 0; j < maxNode; j++)
             trie->transition[i][j] = -1;  // Indique aucune transition
-        }
     }
 #else
     trie->transition = (List *)calloc(maxNode, sizeof(List));
@@ -36,13 +36,13 @@ Trie createTrie(int maxNode) {
     return trie;
 }
 
+/* Libération du trie */
 void freeTrie(Trie trie) {
     if (!trie) return;
 
 #ifdef MATRICE
-    for (int i = 0; i < UCHAR_MAX; i++) {
+    for (int i = 0; i < UCHAR_MAX; i++)
         free(trie->transition[i]);
-    }
     free(trie->transition);
 #else
     for (int i = 0; i < trie->maxNode; i++) {
@@ -60,10 +60,12 @@ void freeTrie(Trie trie) {
     free(trie);
 }
 
+/* Insertion d'un mot dans le trie */
 void insertInTrie(Trie trie, unsigned char *w) {
     int currentState = 0;
     while (*w) {
         unsigned char letter = *w;
+
 #ifdef MATRICE
         if (trie->transition[letter][currentState] == -1) {
             if (trie->nextNode >= trie->maxNode) {
@@ -74,58 +76,63 @@ void insertInTrie(Trie trie, unsigned char *w) {
         }
         currentState = trie->transition[letter][currentState];
 #else
-        int index = fonctionDeHashage(letter, trie->maxNode);
-        updateState(trie, currentState, letter);
-        currentState = trie->nextNode - 1;
+        currentState = updateState(trie, currentState, letter);
 #endif
         ++w;
     }
     trie->finite[currentState] = 1;  // Marquer l'état comme terminal
 }
 
+/* ici on verifie la présence d'un mot dans le trie */
 int isInTrie(Trie trie, unsigned char *w) {
     int currentState = 0;
     while (*w) {
         unsigned char letter = *w;
+
 #ifdef MATRICE
-        if (trie->transition[letter][currentState] == -1) {
-            return 0;  // Mot non trouvé
-        }
+        if (trie->transition[letter][currentState] == -1)
+            return 0;
         currentState = trie->transition[letter][currentState];
 #else
-        int index = fonctionDeHashage(letter, trie->maxNode);
+        int index = fonctionDeHashage(currentState, letter, trie->maxNode);
         List temp = trie->transition[index];
-        while (temp && !(temp->startNode == currentState && temp->letter == letter)) {
+        while (temp && !(temp->startNode == currentState && temp->letter == letter))
             temp = temp->next;
-        }
-        if (!temp) {
-            return 0;  // Mot non trouvé
-        }
+        if (!temp) return 0;
         currentState = temp->targetNode;
 #endif
         ++w;
     }
-    return trie->finite[currentState];  // Retourner si l'état final est terminal
+    return trie->finite[currentState];
 }
 
+/* Insertion des préfixes d'un mot */
 void insertPrefixInTrie(Trie trie, unsigned char *w) {
     size_t len = strlen((const char *)w);
-    for (size_t i = 0; i < len; ++i) {
-        insertInTrie(trie, w + i);  // Insertion de chaque préfixe
+    for (size_t i = 1; i <= len; ++i) {
+        unsigned char tmp[i + 1];
+        strncpy((char*)tmp, (char*)w, i);
+        tmp[i] = '\0';
+        insertInTrie(trie, tmp);
     }
 }
 
+/* Insertion des suffixes d'un mot */
 void insertSuffixInTrie(Trie trie, unsigned char *w) {
     size_t len = strlen((const char *)w);
-    for (size_t i = 0; i < len; ++i) {
-        insertInTrie(trie, w + i);  // Insertion de chaque suffixe
-    }
+    for (size_t i = 0; i < len; ++i)
+        insertInTrie(trie, w + i);
 }
 
+/* Insertion des facteurs d'un mot */
 void insertFactInTrie(Trie trie, unsigned char *w) {
-    insertSuffixInTrie(trie, w);
     size_t len = strlen((const char *)w);
-    for (size_t i = 0; i < len; ++i) {
-        insertPrefixInTrie(trie, w + i);  // Insertion de chaque facteur
+    for (size_t start = 0; start < len; ++start) {
+        for (size_t end = start + 1; end <= len; ++end) {
+            unsigned char tmp[end - start + 1];
+            strncpy((char*)tmp, (char*)(w + start), end - start);
+            tmp[end - start] = '\0';
+            insertInTrie(trie, tmp);
+        }
     }
 }

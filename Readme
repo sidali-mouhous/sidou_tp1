@@ -1,36 +1,37 @@
-# Tp 1 Trie
+# TP 1 - Trie
 
-Ce projet implémente un trie pour la gestion des mots et des préfixes en utilisant deux structures de données : une matrice et une table de hachage.
+Ce projet montre comment gérer des mots, préfixes, suffixes et facteurs avec un **trie**, en utilisant deux structures : **matrice** ou **table de hachage**.
 
 ## Prérequis
 
-Assurez-vous d'avoir `gcc` (GNU Compiler Collection) installé sur votre système. Vous pouvez l'installer via votre gestionnaire de paquets. Par exemple, sur une distribution Ubuntu/Debian, vous pouvez exécuter :
+Vous avez besoin de `gcc` pour compiler.  
+Sur Ubuntu/Debian :
 
+```bash
 sudo apt update
 sudo apt install build-essential
 
-## Compilation 
+ ##  Compilation
 
-Clonez le dépôt (ou téléchargez les fichiers) sur votre machine.
-Accédez au répertoire du projet :
- 'cd chemin/vers/le/projet'
-Compilez le projet en exécutant la commande make :
-  `make`
-Cela générera deux exécutables :
-        trie_matrice : Utilise la représentation par matrice du trie.
-        trie_hachage : Utilise la représentation par table de hachage du trie.
+Après avoir téléchargé le projet et ouvert le terminal dans le dossier du projet, lancez simplement :
+make
 
-#### Exécution
+Cela crée deux programmes :
 
-Une fois la compilation terminée, vous pouvez exécuter les programmes :
-Exécuter le Trie avec Matrice
+trie_matrice → trie avec matrice
+trie_hachage → trie avec table de hachage
 
-Pour exécuter l'implémentation du trie utilisant une matrice, utilisez :
+## Exécution
+Vous pouvez choisir lequel exécuter selon la structure voulue :
 
-`./trie_matrice`
+./trie_matrice.exe
+./trie_hachage.exe
 
-Exécuter le Trie avec Hachage
+## Exemple d'utilisation
 
-Pour exécuter l'implémentation du trie utilisant une table de hachage, utilisez :
+Dans main.c, les mots suivants sont déjà définis pour tester :
+unsigned char word1[] = "abcd";
+unsigned char word2[] = "aebc";
+unsigned char word3[] = "cdae";
 
-`./trie_hachage`
+Vous pouvez modifier ces mots dans main.c pour tester d'autres cas

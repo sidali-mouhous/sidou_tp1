@@ -1,28 +1,38 @@
-#include <stdlib.h>
 #include "table_hashage.h"
-#include "trie.h"   
-#include <stdio.h>
+#include "trie.h"  
 
-int fonctionDeHashage(unsigned char c, int maxNode) {
-    return c % maxNode;
+// fonction de hachage simple pour calculer l'index
+int fonctionDeHashage(int state, unsigned char c, int maxNode) {
+    return (state * 31 + c) % maxNode; // ici on combine état + lettre
 }
 
-void updateState(Trie trie, int currentState, unsigned char letter) {
 #ifdef HACHAGE
-    int index = fonctionDeHashage(letter, trie->maxNode);
+// ici on crée ou récupère une transition dans le trie
+int updateState(Trie trie, int currentState, unsigned char letter) {
+    int index = fonctionDeHashage(currentState, letter, trie->maxNode); // calcul de l'index
+
+    // ici on cherche si la transition existe déjà
+    List temp = trie->transition[index];
+    while (temp) {
+        if (temp->startNode == currentState && temp->letter == letter)
+            return temp->targetNode; // trouvée, on retourne
+        temp = temp->next;
+    }
+
+    // ici on crée une nouvelle transition
     List newTransition = (List)malloc(sizeof(struct _list));
-    if (newTransition == NULL) {
-        fprintf(stderr, "Erreur : échec de l'allocation mémoire pour une nouvelle transition.\n");
+    if (!newTransition) {
+        fprintf(stderr, "Erreur : plus de mémoire.\n");
         exit(EXIT_FAILURE);
     }
 
     newTransition->startNode = currentState;
     newTransition->letter = letter;
     newTransition->targetNode = trie->nextNode++;
-    newTransition->next = trie->transition[index]; // Type correct pour l'implémentation par liste
-    trie->transition[index] = newTransition;       // Type correct pour l'implémentation par liste
-#else
-    // Rien à faire, ou ajouter un message approprié si MATRICE est défini
-    fprintf(stderr, "Erreur : updateState ne doit être utilisé qu'avec l'option HACHAGE.\n");
-#endif
+    newTransition->next = trie->transition[index]; 
+
+    trie->transition[index] = newTransition; 
+
+    return newTransition->targetNode; 
 }
+#endif 

@@ -1,26 +1,36 @@
-# Makefile
+# Makefile pour Trie (Matrice et Hachage)
+
 CC = gcc
 CFLAGS = -Wall -g -std=c99
-COMMON_OBJ = main.o trie.o table_hashage.o
 
-all: matrice hachage
+SRC = main.c trie.c table_hashage.c
 
-matrice: CFLAGS += -DMATRICE
-matrice: $(COMMON_OBJ)
-	$(CC) $(CFLAGS) $(COMMON_OBJ) -o trie_matrice
+M_OBJ = main_m.o trie_m.o table_hashage_m.o
+H_OBJ = main_h.o trie_h.o table_hashage_h.o
 
-hachage: CFLAGS += -DHACHAGE
-hachage: $(COMMON_OBJ)
-	$(CC) $(CFLAGS) $(COMMON_OBJ) -o trie_hachage
+all: trie_matrice.exe trie_hachage.exe
 
-main.o: main.c trie.h
-	$(CC) $(CFLAGS) -c main.c
+# version MATRICE
+trie_matrice.exe: $(M_OBJ)
+	@echo "Compile MATRICE..."
+	@$(CC) $(CFLAGS) $(M_OBJ) -o $@
 
-trie.o: trie.c trie.h table_hashage.h
-	$(CC) $(CFLAGS) -c trie.c
+# version HACHAGE
+trie_hachage.exe: $(H_OBJ)
+	@echo "Compile HACHAGE..."
+	@$(CC) $(CFLAGS) $(H_OBJ) -o $@
 
-table_hashage.o: table_hashage.c table_hashage.h
-	$(CC) $(CFLAGS) -c table_hashage.c
+# compilation des objets MATRICE
+%_m.o: %.c trie.h table_hashage.h
+	@$(CC) $(CFLAGS) -DMATRICE -c $< -o $@
 
+# compilation des objets HACHAGE
+%_h.o: %.c trie.h table_hashage.h
+	@$(CC) $(CFLAGS) -DHACHAGE -c $< -o $@
+
+# nettoyer tout
 clean:
-	rm -f *.o trie_matrice trie_hachage
+	@echo "Suppression des objets et exe..."
+	@del /Q *.o trie_matrice.exe trie_hachage.exe 2>nul || true
+
+.PHONY: all clean
